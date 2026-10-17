@@ -1,0 +1,11 @@
+{
+  "name": "onboard-client",
+  "private": true,
+  "description": "Admin scripts for onboarding companies (run locally, not part of the app)",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.7.0"
+  }
+}

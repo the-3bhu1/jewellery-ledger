@@ -1,0 +1,20 @@
+rules_version = '2';
+
+// Rules for the PLATFORM project (directory of companies + app update info).
+// Deploy with: node tools/onboard_client/deploy_rules.js --key keys/platform.json --platform
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // The app looks up one company code at a time. Listing all companies is not allowed.
+    match /clients/{code} {
+      allow get: if true;
+      allow list, write: if false; // Written only by the onboarding script (Admin SDK)
+    }
+
+    // Latest app version, read on launch to offer updates.
+    match /appConfig/{platform} {
+      allow get: if true;
+      allow list, write: if false;
+    }
+  }
+}

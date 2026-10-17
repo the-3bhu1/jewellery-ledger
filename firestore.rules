@@ -1,0 +1,107 @@
+rules_version = '2';
+
+// Rules for every CLIENT project (one Firebase project per company).
+// Deploy with: node tools/onboard_client/deploy_rules.js --key keys/<client>.json
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function userPath() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
+    }
+
+    // Signed in, listed under users/, and not deactivated.
+    function isMember() {
+      return request.auth != null
+        && exists(userPath())
+        && get(userPath()).data.active == true;
+    }
+
+    function isAdmin() {
+      return isMember() && get(userPath()).data.role == 'admin';
+    }
+
+    function validUser(data) {
+      return data.keys().hasAll(['name', 'email', 'role', 'active'])
+        && data.role in ['admin', 'staff']
+        && data.active is bool;
+    }
+
+    match /users/{uid} {
+      // People can always read their own profile, so the app can tell them they were deactivated.
+      allow read: if request.auth != null && (request.auth.uid == uid || isMember());
+      // Admins manage users, but can't demote or deactivate themselves (no company left without an admin).
+      allow create: if isAdmin() && validUser(request.resource.data);
+      allow update: if isAdmin() && validUser(request.resource.data)
+        && (uid != request.auth.uid
+            || (request.resource.data.role == 'admin' && request.resource.data.active == true));
+      allow delete: if false; // Deactivate instead, so history keeps a name
+    }
+
+    // Who changed what (see lib/core/audit.dart): the person recorded must be the one signed in.
+    function recordedAsMe(field) {
+      return request.resource.data.get(field, null) == request.auth.uid;
+    }
+
+    function changedKeys() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    // Who created a document never changes afterwards.
+    function keepsCreator() {
+      return request.resource.data.get('createdBy', null) == resource.data.get('createdBy', null);
+    }
+
+    // An edit by a person records them, with a new time.
+    function stampedEdit() {
+      return recordedAsMe('editedBy') && changedKeys().hasAll(['editedAt']);
+    }
+
+    match /wholesalers/{wholesalerId} {
+      allow read: if isMember();
+      allow create: if isMember() && recordedAsMe('createdBy');
+      // Either the app refreshes the stored totals shown in the list, or a person renames it.
+      allow update: if isMember() && keepsCreator()
+        && (changedKeys().hasOnly(['metalBalance', 'cashBalance', 'transactionCount', 'lastTransactionAt'])
+            || stampedEdit());
+      allow delete: if isAdmin();
+
+      match /transactions/{transactionId} {
+        allow read: if isMember();
+        allow create: if isMember() && recordedAsMe('createdBy');
+        // Either the app refreshes the stored running balances, or a person edits it.
+        allow update: if isMember() && keepsCreator()
+          && (changedKeys().hasOnly(['metalBalance', 'cashBalance']) || stampedEdit());
+        allow delete: if isAdmin();
+      }
+    }
+
+    // Append-only log of changes. Entries can't be edited or removed, even by admins.
+    match /activity/{entryId} {
+      allow read: if isAdmin();
+      allow create: if isMember() && recordedAsMe('by')
+        && request.resource.data.keys().hasAll(['action', 'by', 'byName', 'at']);
+      allow update, delete: if false;
+    }
+
+    match /notes/{noteId} {
+      allow read, write: if isMember();
+    }
+
+    match /noteImages/{imageId} {
+      allow read, write: if isMember();
+    }
+
+    match /noteImageData/{imageId} {
+      allow read, write: if isMember();
+    }
+
+    // Company logo: shown on the login screen, so readable before signing in.
+    match /settings/{settingId} {
+      allow get: if settingId == 'branding';
+      allow list: if false;
+      allow write: if isAdmin() && settingId == 'branding';
+    }
+
+    // Everything else is closed.
+  }
+}

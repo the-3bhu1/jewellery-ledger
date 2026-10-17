@@ -1,0 +1,66 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+#.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# Service-account keys for the onboarding scripts: never commit these
+/keys/
+tools/onboard_client/node_modules/
+tools/rules_test/node_modules/
+
+# Database backups (contain company data): never commit these
+/backups/
+
+# Release signing key and its passwords: never commit these (back them up separately)
+*.jks
+*.keystore
+key.properties
+
+# Local Firebase emulator output
+firebase-debug.log
+firestore-debug.log
+
+# Native build output
+/android/build/
+/ios/build/
