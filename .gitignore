@@ -64,3 +64,6 @@ firestore-debug.log
 # Native build output
 /android/build/
 /ios/build/
+
+# Personal VS Code workspace files
+*.code-workspace

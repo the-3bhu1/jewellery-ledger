@@ -15,7 +15,7 @@ Run every script from `tools/onboard_client/` (run `npm install` there once).
 |---|---|---|
 | Platform (directory) | `shop-ledger-platform` | n/a |
 | Test company | `shop-ledger-demo` | `DEMO` |
-| Komarla (cutover in progress) | `komarla-jewellers-cd8ae` | `KOMARLA` |
+| Komarla (live since 18 Oct 2026, rules locked) | `komarla-jewellers-cd8ae` | `KOMARLA` |
 
 The Firebase CLI must be logged in as that account (`firebase login:list`). The scripts use it for two steps the service-account keys aren't allowed to do: registering the Android app and deploying rules.
 
