@@ -110,11 +110,21 @@ Komarla's data stays in its current project (`komarla-jewellers-cd8ae`). The ord
 
 ## Backups
 
-The free plan has no Firebase backups, so take your own: weekly, and always before an app update or a rules change. It only reads; nothing in the project changes.
+The free plan has no Firebase backups, so this Mac takes them. It only reads; nothing in the project changes.
+
+**Daily, automatic.** `daily_backup.sh` backs up Komarla and the directory to `backups/daily/` and deletes daily backups older than 7 days (each project's newest is always kept). launchd runs it at 23:00 (or on wake, if the Mac was asleep then) and at login; it skips if the last one is under 20 hours old. A failed run shows a notification; the log is `~/Library/Logs/jewellery-ledger-backup.log`.
+```sh
+./daily_backup.sh --force                                  # Take one now
+launchctl kickstart gui/$(id -u)/com.jewelleryledger.daily-backup   # Run it the way launchd does
+node cleanup_backups.js --dir ../../backups/daily --dry-run # See what cleanup would delete
+```
+The schedule is `~/Library/LaunchAgents/com.jewelleryledger.daily-backup.plist`. To stop it: `launchctl bootout gui/$(id -u)/com.jewelleryledger.daily-backup`. macOS only lets it into this folder once `/bin/bash` has **Full Disk Access** (System Settings → Privacy & Security; in the file picker press ⌘⇧G and type `/bin/bash`).
+
+**By hand**, always before an app update or a rules change. These go to `backups/` and are never cleaned up:
 ```sh
 node backup.js --key ../../keys/komarla.json --key ../../keys/platform.json
 ```
-Each run writes one file per project to `backups/` at the repo root (git-ignored), e.g. `backups/komarla-jewellers-cd8ae_2026-10-17_2346.json`. It holds every document, including photos and the activity log. Keep a copy off this Mac too, e.g. on a drive.
+Each run writes one file per project at the repo root (git-ignored), e.g. `backups/komarla-jewellers-cd8ae_2026-10-17_2346.json`. It holds every document, including photos and the activity log. Keep a copy off this Mac too, e.g. on a drive.
 
 To put data back:
 ```sh

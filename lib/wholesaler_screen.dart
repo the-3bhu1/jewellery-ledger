@@ -71,6 +71,10 @@ class _WholesalerDetails extends State<WholesalerDetails> {
       _sync();
     }, onError: (_) {});
     _syncSubscription = _transactionsRef.snapshots().listen((snapshot) {
+      // A phone that can't reach the server answers from its cache, which may hold only some
+      // of this ledger, or none of it. Syncing from that would store zeros ("Settled").
+      // Changes saved offline are synced once the server's copy arrives.
+      if (snapshot.metadata.isFromCache) return;
       _latestDocs = snapshot.docs;
       _sync();
     }, onError: (_) {});
@@ -338,7 +342,9 @@ class _WholesalerDetails extends State<WholesalerDetails> {
             metal: _latestMetalBalance,
             cash: _latestCashBalance,
             // Until the list has loaded, the "after saving" preview wouldn't know the balance.
-            onAdd: snapshot.hasData ? _addTransaction : null,
+            onAdd: snapshot.hasData && !(_transactions.isEmpty && snapshot.data!.metadata.isFromCache)
+                ? _addTransaction
+                : null,
           ),
         );
       },
@@ -413,6 +419,15 @@ class _WholesalerDetails extends State<WholesalerDetails> {
     }
     if (!snapshot.hasData) {
       return const Center(child: CircularProgressIndicator());
+    }
+    if (_transactions.isEmpty && snapshot.data!.metadata.isFromCache) {
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 24),
+          child: Text("Couldn't reach the server. Check the internet connection.",
+              textAlign: TextAlign.center, style: TextStyle(color: AppColors.muted)),
+        ),
+      );
     }
     if (_transactions.isEmpty) {
       return const Center(

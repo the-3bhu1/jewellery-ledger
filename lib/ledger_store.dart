@@ -59,8 +59,13 @@ void syncLedger(
 }
 
 /// Reads all of a wholesaler's transactions and syncs its stored balances and totals.
-/// Used for wholesalers saved before totals were kept.
+/// Used for wholesalers saved before totals were kept. Reads from the server only (fails
+/// offline), since the cache may hold only part of the ledger.
 Future<void> recalculateLedger(FirebaseFirestore firestore, String wholesalerId) async {
-  final snapshot = await firestore.collection('wholesalers').doc(wholesalerId).collection('transactions').get();
+  final snapshot = await firestore
+      .collection('wholesalers')
+      .doc(wholesalerId)
+      .collection('transactions')
+      .get(const GetOptions(source: Source.server));
   syncLedger(firestore, wholesalerId, snapshot.docs, null);
 }
