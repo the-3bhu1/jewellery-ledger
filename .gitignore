@@ -67,3 +67,7 @@ firestore-debug.log
 
 # Personal VS Code workspace files
 *.code-workspace
+
+# AI coding tool skill packs (installed locally, not part of the app)
+/.agents/
+/skills-lock.json
