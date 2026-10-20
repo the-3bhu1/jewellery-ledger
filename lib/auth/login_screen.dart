@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -30,6 +32,8 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
+  static const _unreachable = "Can't reach the server. Check the internet connection, or try mobile data.";
+
   Future<void> _signIn() async {
     if (_loginController.text.trim().isEmpty || _passwordController.text.isEmpty) {
       setState(() => _error = 'Enter your username and password');
@@ -53,6 +57,10 @@ class _LoginScreenState extends State<LoginScreen> {
           });
     } on AccessDeniedException catch (e) {
       setState(() => _error = e.message);
+    } on TimeoutException {
+      setState(() => _error = _unreachable);
+    } on FirebaseException catch (e) {
+      setState(() => _error = e.code == 'unavailable' ? _unreachable : 'Sign in failed: ${e.message}');
     } catch (e) {
       setState(() => _error = 'Sign in failed: $e');
     } finally {

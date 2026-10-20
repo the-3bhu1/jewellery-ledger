@@ -194,8 +194,14 @@ class TenantService extends GetxService {
 
   static bool isRealEmail(String login) => login.contains('@');
 
+  /// How long sign-in waits on the network before giving up, instead of spinning forever on a
+  /// connection that lets requests start but never answers (seen on Jio Fiber).
+  static const serverTimeout = Duration(seconds: 15);
+
+  /// Throws [TimeoutException] or a [FirebaseException] with code 'unavailable' when the
+  /// server can't be reached.
   Future<void> signIn(String login, String password) async {
-    await auth.signInWithEmailAndPassword(email: emailForLogin(login), password: password);
+    await auth.signInWithEmailAndPassword(email: emailForLogin(login), password: password).timeout(serverTimeout);
     if (!await loadCurrentUser()) {
       await auth.signOut();
       throw const AccessDeniedException("This account doesn't have access to this company. Ask your admin.");
@@ -206,7 +212,15 @@ class TenantService extends GetxService {
   Future<bool> loadCurrentUser() async {
     final user = auth.currentUser;
     if (user == null) return false;
-    final doc = await firestore.collection('users').doc(user.uid).get();
+    final ref = firestore.collection('users').doc(user.uid);
+    DocumentSnapshot<Map<String, dynamic>> doc;
+    try {
+      doc = await ref.get().timeout(serverTimeout);
+    } on TimeoutException {
+      // The profile saved on this phone is enough to open the app with its saved data; the
+      // watch below signs them out if access was removed meanwhile. Throws if none is saved.
+      doc = await ref.get(const GetOptions(source: Source.cache));
+    }
     if (!doc.exists) return false;
     final appUser = AppUser.fromDoc(doc);
     if (!appUser.active) return false;

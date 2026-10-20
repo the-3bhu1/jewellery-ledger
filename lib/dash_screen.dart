@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get/get.dart';
@@ -30,8 +32,9 @@ class _DashScreen extends State<DashScreen> {
     super.dispose();
   }
 
+  // Metadata changes too, so the offline banner hears when the server confirms the list.
   late final Stream<QuerySnapshot<Map<String, dynamic>>> _wholesalersStream =
-      _firestore.collection('wholesalers').snapshots();
+      _firestore.collection('wholesalers').snapshots(includeMetadataChanges: true);
 
   CollectionReference<Map<String, dynamic>> get _wholesalersRef => _firestore.collection('wholesalers');
 
@@ -202,6 +205,7 @@ class _DashScreen extends State<DashScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _Header(name: tenant.client.name, client: tenant.client, count: all.length, loaded: snapshot.hasData),
+                _OfflineBanner(offline: snapshot.data?.metadata.isFromCache ?? false),
                 if (all.isNotEmpty) _TotalCard(wholesalers: all),
                 if (all.isNotEmpty)
                   Padding(
@@ -369,6 +373,69 @@ class _Header extends StatelessWidget {
             ),
           ),
           const AccountMenu(),
+        ],
+      ),
+    );
+  }
+}
+
+/// Says the list is the copy saved on this phone when the server can't be reached. Waits a few
+/// seconds first, since every launch briefly shows saved data before the server answers.
+class _OfflineBanner extends StatefulWidget {
+  final bool offline;
+
+  const _OfflineBanner({required this.offline});
+
+  @override
+  State<_OfflineBanner> createState() => _OfflineBannerState();
+}
+
+class _OfflineBannerState extends State<_OfflineBanner> {
+  Timer? _timer;
+  bool _shown = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _update();
+  }
+
+  @override
+  void didUpdateWidget(_OfflineBanner oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.offline != oldWidget.offline) _update();
+  }
+
+  void _update() {
+    _timer?.cancel();
+    if (widget.offline) {
+      _timer = Timer(const Duration(seconds: 5), () => setState(() => _shown = true));
+    } else {
+      _shown = false;
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_shown) return const SizedBox.shrink();
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(color: AppColors.plumTint, borderRadius: BorderRadius.circular(10)),
+      child: const Row(
+        children: [
+          Icon(Icons.cloud_off, size: 18, color: AppColors.plum),
+          SizedBox(width: 8),
+          Expanded(
+            child: Text('Offline – showing saved data. Try mobile data if this stays.',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.plum)),
+          ),
         ],
       ),
     );

@@ -42,7 +42,10 @@ class _WholesalerDetails extends State<WholesalerDetails> {
 
   CollectionReference<Map<String, dynamic>> get _transactionsRef =>
       _firestore.collection('wholesalers').doc(widget.wholesalerId).collection('transactions');
-  late final Stream<QuerySnapshot<Map<String, dynamic>>> _transactionsStream = _transactionsRef.snapshots();
+  // Metadata changes too, so the screen hears when cached data is confirmed by the server
+  // (by default Firestore only reports changed documents).
+  late final Stream<QuerySnapshot<Map<String, dynamic>>> _transactionsStream =
+      _transactionsRef.snapshots(includeMetadataChanges: true);
 
   // Keep the stored balances and the list's totals in step with this ledger, on every change
   // (including ones saved offline and ones from other phones).
@@ -70,10 +73,11 @@ class _WholesalerDetails extends State<WholesalerDetails> {
       _storedTotals = doc.data() ?? {};
       _sync();
     }, onError: (_) {});
-    _syncSubscription = _transactionsRef.snapshots().listen((snapshot) {
+    _syncSubscription = _transactionsRef.snapshots(includeMetadataChanges: true).listen((snapshot) {
       // A phone that can't reach the server answers from its cache, which may hold only some
       // of this ledger, or none of it. Syncing from that would store zeros ("Settled").
-      // Changes saved offline are synced once the server's copy arrives.
+      // Changes saved offline are synced once the server's copy arrives, which only raises an
+      // event when metadata changes are included.
       if (snapshot.metadata.isFromCache) return;
       _latestDocs = snapshot.docs;
       _sync();
