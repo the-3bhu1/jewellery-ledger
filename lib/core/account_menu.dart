@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import '../admin/activity_screen.dart';
 import '../admin/company_logo_dialog.dart';
 import '../admin/users_screen.dart';
+import 'about_dialog.dart';
 import 'tenant_service.dart';
 import 'theme.dart';
 
@@ -37,6 +38,8 @@ class AccountMenu extends StatelessWidget {
               tenant.signOut();
             case 'switch':
               _confirmSwitchCompany(context, tenant);
+            case 'about':
+              showDialog(context: context, builder: (context) => const AboutAppDialog());
           }
         },
         itemBuilder: (context) => [
@@ -58,6 +61,7 @@ class AccountMenu extends StatelessWidget {
           const PopupMenuItem(value: 'password', child: ListTile(leading: Icon(Icons.lock), title: Text('Change password'))),
           const PopupMenuItem(value: 'logout', child: ListTile(leading: Icon(Icons.logout), title: Text('Log out'))),
           const PopupMenuItem(value: 'switch', child: ListTile(leading: Icon(Icons.swap_horiz), title: Text('Switch company'))),
+          const PopupMenuItem(value: 'about', child: ListTile(leading: Icon(Icons.info_outline), title: Text('About app'))),
         ],
       );
     });

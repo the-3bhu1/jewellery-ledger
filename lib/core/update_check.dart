@@ -79,6 +79,22 @@ Future<void> checkForDailyUpdate(BuildContext context) async {
   }
 }
 
+/// The "Check for updates" button: checks right away, whatever was checked today. Returns false
+/// if this is already the latest version. Throws if GitHub can't be reached.
+Future<bool> checkForUpdateNow(BuildContext context) async {
+  final update = await _fetchLatest();
+  final info = await PackageInfo.fromPlatform();
+  if (update == null || !update.isNewerThan(info.version, int.tryParse(info.buildNumber) ?? 0)) return false;
+  if (!context.mounted) return true;
+  _checking = true; // No second popup from the daily check when coming back from the installer
+  try {
+    await _showUpdate(context, update, info.version);
+  } finally {
+    _checking = false;
+  }
+  return true;
+}
+
 /// On every launch, blocks builds below `minBuild` in the platform project until they're updated
 /// (set with tools/onboard_client/set_app_version.js).
 Future<void> checkForRequiredUpdate(BuildContext context) async {

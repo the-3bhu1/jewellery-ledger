@@ -97,9 +97,9 @@ Komarla's data stays in its current project (`komarla-jewellers-cd8ae`). The ord
 1. Bump `version:` in `pubspec.yaml`. Both numbers go up: `1.1.0+5` means version name 1.1.0, build 5.
 2. Build it:
    ```sh
-   flutter build apk --release
+   flutter build apk --release --target-platform android-arm64
    ```
-   It's always signed with the same release key; otherwise phones can't install it over the old version.
+   The app is for 64-bit phones only, to keep the download small (see `packaging` in `android/app/build.gradle`). It's always signed with the same release key; otherwise phones can't install it over the old version.
 3. On GitHub, open **Releases → Draft a new release**:
    - **Tag**: the version from `pubspec.yaml` with a `v`, e.g. `v1.1.0+5` (or just `v1.1.0`).
    - **Description**: what's new, in plain text. People see it in the update popup.

@@ -59,6 +59,16 @@ android {
         versionName = flutter.versionName
     }
 
+    // Keeps the download small: only 64-bit ARM code (nearly all current phones), compressed.
+    // 32-bit phones can't install the app; to support them again, drop their line here and build
+    // with --target-platform android-arm,android-arm64.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+            excludes += ["lib/x86/**", "lib/x86_64/**", "lib/armeabi-v7a/**"]
+        }
+    }
+
     signingConfigs {
         release {
             storeFile file(keyProperties['storeFile'])
