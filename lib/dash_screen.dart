@@ -217,6 +217,9 @@ class _DashScreen extends State<DashScreen> {
                             controller: _searchController,
                             onChanged: (value) => setState(() => _search = value),
                             textInputAction: TextInputAction.search,
+                            // Otherwise it keeps the cursor, and coming back from a wholesaler
+                            // reopens the keyboard.
+                            onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
                             decoration: InputDecoration(
                               hintText: 'Search wholesalers',
                               prefixIcon: const Icon(Icons.search, color: AppColors.muted),

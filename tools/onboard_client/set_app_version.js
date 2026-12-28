@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Tells installed apps that a new APK is available (read by lib/core/update_check.dart).
+// Forces old builds to update (read by lib/core/update_check.dart). Optional updates come from
+// GitHub Releases and don't need this.
 //   node set_app_version.js --platform-key keys/platform.json \
-//     --version 1.1.0 --build 5 --url https://appdistribution.firebase.dev/i/... [--min-build 3] [--notes "..."]
+//     --version 1.1.0 --build 5 --min-build 3 --url https://github.com/.../app-release.apk [--notes "..."]
 // Phones on a build below --min-build must update before they can continue.
 const { parseArgs } = require('node:util');
 const { getFirestore, Timestamp } = require('firebase-admin/firestore');

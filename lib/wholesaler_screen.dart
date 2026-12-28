@@ -382,6 +382,8 @@ class _WholesalerDetails extends State<WholesalerDetails> {
           controller: _searchController,
           autofocus: true,
           textInputAction: TextInputAction.search,
+          // Otherwise it keeps the cursor, and closing a dialog or screen reopens the keyboard.
+          onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
           decoration: const InputDecoration(
             hintText: 'Note, amount or date',
             filled: false,

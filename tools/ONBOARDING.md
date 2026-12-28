@@ -100,13 +100,19 @@ Komarla's data stays in its current project (`komarla-jewellers-cd8ae`). The ord
    flutter build apk --release
    ```
    It's always signed with the same release key; otherwise phones can't install it over the old version.
-3. Upload `build/app/outputs/flutter-apk/app-release.apk` to **App Distribution** in the platform project. Add each company's staff as testers, one tester group per company.
-4. Tell installed apps about it:
-   ```sh
-   node set_app_version.js --platform-key ../../keys/platform.json \
-     --version 1.1.0 --build 5 --url "<App Distribution or download link>" [--min-build 4]
-   ```
-   Phones below `--min-build` must update before they can continue.
+3. On GitHub, open **Releases → Draft a new release**:
+   - **Tag**: the version from `pubspec.yaml` with a `v`, e.g. `v1.1.0+5` (or just `v1.1.0`).
+   - **Description**: what's new, in plain text. People see it in the update popup.
+   - Attach `build/app/outputs/flutter-apk/app-release.apk`.
+   - Leave **Set as a pre-release** off and **Set as the latest release** on, then **Publish**.
+
+That's all. Each phone checks once a day, when the app is opened, and offers to download and install it. The repo must be public for phones to see its releases.
+
+**Forcing an update** (optional). Phones below `--min-build` can't continue until they update:
+```sh
+node set_app_version.js --platform-key ../../keys/platform.json \
+  --version 1.1.0 --build 5 --min-build 5 --url "<link to the APK in the GitHub release>"
+```
 
 ## Backups
 
